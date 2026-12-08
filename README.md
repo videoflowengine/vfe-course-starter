@@ -30,7 +30,8 @@ upload, set **Who can watch**, and paste the shortcode into a lesson.
 
 ## Adding your video to a Tutor LMS lesson
 In the lesson editor, add a video with the source **Shortcode** and paste `[vfhls_player id="123"]`.
-Do **not** paste the stream (`.m3u8`) address into "Add from URL": that skips "Who can watch".
+
+**Use the shortcode for restricted videos.** If you paste the video's `.m3u8` address into "Add from URL" instead, "Who can watch" is ignored and anyone who can open the lesson can watch it.
 
 ## Selling access
 This starter creates a **Pro Student** role. Give that role to a paying student by hand (*Users → Edit*), or use a membership plugin that assigns
