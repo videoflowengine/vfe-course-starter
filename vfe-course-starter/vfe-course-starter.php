@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FlowAcademy Starter (by VideoFlowEngine)
  * Description: Creates a small demo course with free and Pro-only video lessons. Delete the plugin to remove the demo content.
- * Version: 0.2.2
+ * Version: 0.2.3
  * Author: VideoFlowEngine
  * License: GPLv2 or later
  *
@@ -81,6 +81,10 @@ function vfe_starter_build() {
     }
     flush_rewrite_rules();
 
+    if (defined('VFE_STARTER_DEMO_PASSWORD')) { // online demo: no upload or review prompts for sample videos
+        update_option('vfhls_review_dismissed', true);
+        update_option('vfhls_first_ready_toast_dismissed', 1);
+    }
     update_option('vfe_starter_done', 1);
 }
 
