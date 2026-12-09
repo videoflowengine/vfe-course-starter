@@ -2,11 +2,11 @@
 /**
  * Plugin Name: FlowAcademy Starter (by VideoFlowEngine)
  * Description: Creates a small demo course with free and Pro-only video lessons. Delete the plugin to remove the demo content.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Author: VideoFlowEngine
  * License: GPLv2 or later
  *
- * Needs the VideoFlowEngine HLS Streaming plugin (1.1.2+). Tutor LMS or LifterLMS is optional:
+ * Needs the VideoFlowEngine HLS Streaming plugin (1.1.2+). Tutor LMS, LifterLMS or Sensei LMS is optional:
  * without one you get a demo page, with one you also get a course.
  */
 defined('ABSPATH') || exit;
@@ -81,6 +81,8 @@ function vfe_starter_build() {
         vfe_starter_build_course($lessons);             // Tutor LMS
     } elseif (function_exists('llms_enroll_student')) {
         vfe_starter_build_lifterlms($lessons);          // LifterLMS
+    } elseif (vfe_starter_has_sensei()) {
+        vfe_starter_build_sensei($lessons);             // Sensei LMS
     }
 
     if (vfe_starter_is_fresh_site()) {
@@ -93,6 +95,7 @@ function vfe_starter_build() {
         update_option('vfhls_first_ready_toast_dismissed', 1);
         update_user_meta(get_current_user_id(), '_tutor_tour_completed', 1);
         delete_option('_llms_first_time_setup_redirect'); // LifterLMS setup wizard
+        delete_option('sensei_activation_redirect');      // Sensei setup wizard
     }
     update_option('vfe_starter_done', 1);
 }
@@ -237,6 +240,9 @@ function vfe_starter_courses_url() {
     if (post_type_exists('courses')) {
         return get_post_type_archive_link('courses');           // Tutor LMS
     }
+    if (vfe_starter_has_sensei()) {
+        return (string) get_post_type_archive_link('course');   // Sensei LMS
+    }
     if (function_exists('llms_enroll_student')) {               // LifterLMS: catalog page if set up, else the course archive
         $page = function_exists('llms_get_page_url') ? (string) llms_get_page_url('courses') : '';
         return $page ? $page : (string) get_post_type_archive_link('course');
@@ -357,7 +363,12 @@ function vfe_starter_front_css() {
 .llms-favorite-wrapper,.entry-meta,.ast-single-post-order .entry-meta{display:none!important}
 .entry-title{font-size:2rem;line-height:1.2;color:#0F172A}
 .vfe-hero{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 22px}
-.vfe-pill{display:block;width:fit-content;clear:both;font-size:12px;font-weight:700;letter-spacing:.02em;padding:5px 12px;border-radius:999px;margin:0 auto 12px 0!important}
+.vfe-pill{display:block;width:fit-content!important;max-width:fit-content!important;clear:both;font-size:12px;font-weight:700;letter-spacing:.02em;padding:5px 12px;border-radius:999px;margin:0 auto 12px 0!important}
+/* Sensei Learning Mode: the demo's own pill and lock message say who can watch, so hide Sensei's generic "preview lesson / register" box and the "Preview" tags */
+.sensei-course-theme-locked-lesson-notice,.sensei-lms-course-navigation-lesson__extra{display:none!important}
+.single-course article.lesson h2,.single-course article.lesson h2 a{font-size:1.25rem!important;line-height:1.3;margin:0 0 4px}
+.single-course article.lesson h2 a,.single-course .send-message-button,.single-course article.lesson .lesson-meta a{text-decoration:none!important}
+.single-course article.lesson{padding:14px 0}
 .vfe-pill-free{background:#DCFCE7;color:#166534}.vfe-pill-members{background:#DBEAFE;color:#1E40AF}.vfe-pill-pro{background:#F3E8FF;color:#6B21A8}
 .vfe-note{color:#64748B;font-size:15px;margin-top:14px}
 .single-course .llms-meta-info{display:flex;flex-wrap:wrap;align-items:center;gap:10px 32px;margin:0 0 26px;padding:18px 22px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px}
@@ -395,6 +406,57 @@ body .llms-syllabus-wrapper .llms-section-title{background:linear-gradient(135de
 @media (max-width:640px){.llms-course-navigation{flex-direction:column}.llms-course-navigation .llms-next-lesson{text-align:left}}
 CSS;
     echo '<style id="vfe-starter-css">' . $css . '</style>' . "\n";
+}
+
+/** Sensei LMS shares the "course" and "lesson" post type names with LifterLMS, so detect it by its own function. */
+function vfe_starter_has_sensei() {
+    return function_exists('Sensei') && class_exists('Sensei_Course_Enrolment_Manager');
+}
+
+/**
+ * Sensei LMS: course -> lessons. Lessons are attached through Sensei's own repository (it keeps the
+ * course link and the order in its own fields). Every lesson is a free preview so visitors can open
+ * the page and see the lock; the two test students are enrolled so progress works for them.
+ */
+function vfe_starter_build_sensei($lessons) {
+    $author = vfe_starter_instructor();
+    $course_id = vfe_starter_post(array(
+        'post_author'  => $author,
+        'post_type'    => 'course',
+        'post_title'   => 'Video Basics: free and Pro lessons',
+        'post_content' => vfe_starter_course_description(),
+    ));
+    vfe_starter_course_image($course_id);
+
+    $lesson_ids = array();
+    foreach ($lessons as $i => $lesson) {
+        $lesson_id = vfe_starter_post(array(
+            'post_author'  => $author,
+            'post_type'    => 'lesson',
+            'post_title'   => $lesson['title'],
+            'post_excerpt' => $lesson['blurb'],
+            'post_content' => vfe_starter_access_pill($lesson['access'])
+                . '<!-- wp:paragraph --><p>' . esc_html($lesson['blurb']) . "</p><!-- /wp:paragraph -->\n"
+                . "<!-- wp:shortcode -->\n" . $lesson['content'] . "\n<!-- /wp:shortcode -->\n"
+                . "<!-- wp:paragraph --><p class=\"vfe-note\">The sample video is a public demo clip. In your own course, upload your video in VideoFlowEngine, set who can watch it, and paste its shortcode here.</p><!-- /wp:paragraph -->",
+        ));
+        Sensei()->course_lessons_repository->attach_lesson($lesson_id, $course_id);
+        Sensei()->course_lessons_repository->set_lesson_order($lesson_id, $course_id, $i + 1);
+        update_post_meta($lesson_id, '_lesson_preview', 'preview');   // free preview: visitors can open the page
+        update_post_meta($lesson_id, '_lesson_length', 2);            // minutes, about the length of the sample clip
+        $lesson_ids[] = $lesson_id;
+    }
+    Sensei()->course_lessons_repository->set_root_lesson_order($course_id, $lesson_ids);
+
+    $provider = Sensei_Course_Enrolment_Manager::instance()->get_manual_enrolment_provider();
+    if ($provider) {
+        foreach (array('free_student', 'pro_student') as $login) {
+            $user = get_user_by('login', $login);
+            if ($user) {
+                $provider->enrol_learner($user->ID, $course_id);
+            }
+        }
+    }
 }
 
 function vfe_starter_post($args) {
