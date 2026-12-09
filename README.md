@@ -3,6 +3,8 @@
 A minimal starting point for a course site: one demo course with a free lesson, a log-in-only lesson and a **Pro students only** lesson.
 Made by the developer of [VideoFlowEngine](https://wordpress.org/plugins/videoflowengine-hls-streaming/), the video plugin it uses.
 
+**Want to use your own videos?** Follow [Using VideoFlowEngine with this starter](USING-VIDEOFLOWENGINE.md): connect the plugin, upload, copy the shortcode, set who can watch.
+
 ## Pick your learning system
 | LMS | Try it live | Status |
 |---|---|---|
@@ -50,6 +52,8 @@ Open the lesson, add a **Shortcode** block to the lesson content and paste `[vfh
 Open the lesson, add a **Shortcode** block to the lesson content and paste `[vfhls_player id="123"]`.
 
 **Paste the shortcode, not the stream address.** A pasted stream address skips "Who can watch", so anyone who can open the lesson can watch it.
+
+The full walk-through, including connecting the plugin and who can watch, is in [USING-VIDEOFLOWENGINE.md](USING-VIDEOFLOWENGINE.md).
 
 ## Selling access
 This starter creates a **Pro Student** role. Give that role to a paying student by hand (*Users → Edit*), or use a membership plugin that assigns
