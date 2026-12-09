@@ -1,0 +1,28 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "FlowAcademy for LifterLMS: free and Pro video lessons",
+    "author": "VideoFlowEngine"
+  },
+  "landingPage": "/",
+  "preferredVersions": { "php": "8.2", "wp": "latest" },
+  "features": { "networking": true },
+  "steps": [
+    { "step": "defineWpConfigConsts", "consts": { "VFE_STARTER_DEMO_PASSWORD": "demo-student" } },
+    { "step": "login", "username": "admin" },
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; update_option('permalink_structure', '/%postname%/'); flush_rewrite_rules();" },
+    { "step": "installTheme", "themeData": { "resource": "wordpress.org/themes", "slug": "astra" } },
+    { "step": "installPlugin", "pluginData": { "resource": "wordpress.org/plugins", "slug": "videoflowengine-hls-streaming" } },
+    { "step": "installPlugin", "pluginData": { "resource": "wordpress.org/plugins", "slug": "lifterlms" } },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/videoflowengine/vfe-course-starter",
+        "ref": "main",
+        "path": "vfe-course-starter"
+      }
+    },
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; wp_set_current_user(1); vfe_starter_seed(); flush_rewrite_rules();" }
+  ]
+}

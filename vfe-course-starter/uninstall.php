@@ -3,7 +3,7 @@
 defined('WP_UNINSTALL_PLUGIN') || exit;
 
 $ids = get_posts(array(
-    'post_type'   => array('vfhls_video', 'page', 'wp_navigation', 'courses', 'topics', 'lesson'),
+    'post_type'   => array('vfhls_video', 'page', 'wp_navigation', 'courses', 'topics', 'lesson', 'course', 'section', 'attachment'),
     'post_status' => 'any',
     'numberposts' => -1,
     'fields'      => 'ids',
