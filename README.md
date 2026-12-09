@@ -9,6 +9,7 @@ Made by the developer of [VideoFlowEngine](https://wordpress.org/plugins/videofl
 | **Tutor LMS** | [Open the demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/videoflowengine/vfe-course-starter/main/blueprints/tutor.json) | available |
 | **LifterLMS** | [Open the demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/videoflowengine/vfe-course-starter/main/blueprints/lifterlms.json) | available |
 | **Sensei LMS** | [Open the demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/videoflowengine/vfe-course-starter/main/blueprints/sensei.json) | available |
+| **LearnPress** | [Open the demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/videoflowengine/vfe-course-starter/main/blueprints/learnpress.json) | available |
 
 The live demo runs in your browser with WordPress Playground; nothing to install. Log in as `free_student` or `pro_student`, password `demo-student`.
 
@@ -16,11 +17,11 @@ The live demo runs in your browser with WordPress Playground; nothing to install
 | Plugin / theme | Needed? | Why |
 |---|---|---|
 | VideoFlowEngine HLS Streaming 1.1.2+ | yes | video and "Who can watch" |
-| Tutor LMS, LifterLMS or Sensei LMS | recommended | courses and lessons (without one you still get a demo page) |
+| Tutor LMS, LifterLMS, Sensei LMS or LearnPress | recommended | courses and lessons (without one you still get a demo page) |
 | Astra theme | recommended | shows the header menu on course pages (the default WordPress theme does not) |
 
 ## Setup (about 5 minutes)
-1. On WordPress with PHP 7.4 or newer, first activate the **Astra** theme, then **Tutor LMS**, **LifterLMS** or **Sensei LMS** and **VideoFlowEngine HLS Streaming**. Order matters: the starter builds the course and menu from what is active when you turn it on.
+1. On WordPress with PHP 7.4 or newer, first activate the **Astra** theme, then **Tutor LMS**, **LifterLMS**, **Sensei LMS** or **LearnPress** and **VideoFlowEngine HLS Streaming**. Order matters: the starter builds the course and menu from what is active when you turn it on.
 2. Download this repository, zip the `vfe-course-starter` folder, and add it under *Plugins → Add New → Upload Plugin*. Activate it.
 3. The admin notice shows a link to the demo page and the password for the two test students.
 4. Open the demo page in a private window, then log in as `free_student` and as `pro_student` and compare.
@@ -41,6 +42,11 @@ Open the lesson, add a **Shortcode** block to the lesson content and paste `[vfh
 **Use the shortcode for restricted videos.** The lesson's separate "Video Embed URL" field is an ordinary web embed, so "Who can watch" does not apply to it.
 
 ## Adding your video to a Sensei LMS lesson
+Open the lesson, add a **Shortcode** block to the lesson content and paste `[vfhls_player id="123"]`.
+
+**Paste the shortcode, not the stream address.** A pasted stream address skips "Who can watch", so anyone who can open the lesson can watch it.
+
+## Adding your video to a LearnPress lesson
 Open the lesson, add a **Shortcode** block to the lesson content and paste `[vfhls_player id="123"]`.
 
 **Paste the shortcode, not the stream address.** A pasted stream address skips "Who can watch", so anyone who can open the lesson can watch it.

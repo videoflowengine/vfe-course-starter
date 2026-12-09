@@ -2,11 +2,11 @@
 /**
  * Plugin Name: FlowAcademy Starter (by VideoFlowEngine)
  * Description: Creates a small demo course with free and Pro-only video lessons. Delete the plugin to remove the demo content.
- * Version: 0.4.0
+ * Version: 0.5.0
  * Author: VideoFlowEngine
  * License: GPLv2 or later
  *
- * Needs the VideoFlowEngine HLS Streaming plugin (1.1.2+). Tutor LMS, LifterLMS or Sensei LMS is optional:
+ * Needs the VideoFlowEngine HLS Streaming plugin (1.1.2+). Tutor LMS, LifterLMS, Sensei LMS or LearnPress is optional:
  * without one you get a demo page, with one you also get a course.
  */
 defined('ABSPATH') || exit;
@@ -83,6 +83,8 @@ function vfe_starter_build() {
         vfe_starter_build_lifterlms($lessons);          // LifterLMS
     } elseif (vfe_starter_has_sensei()) {
         vfe_starter_build_sensei($lessons);             // Sensei LMS
+    } elseif (vfe_starter_has_learnpress()) {
+        vfe_starter_build_learnpress($lessons);         // LearnPress
     }
 
     if (vfe_starter_is_fresh_site()) {
@@ -243,6 +245,10 @@ function vfe_starter_courses_url() {
     if (vfe_starter_has_sensei()) {
         return (string) get_post_type_archive_link('course');   // Sensei LMS
     }
+    if (vfe_starter_has_learnpress()) {
+        $page = function_exists('learn_press_get_page_link') ? learn_press_get_page_link('courses') : '';
+        return $page ? (string) $page : (string) get_post_type_archive_link('lp_course');   // LearnPress
+    }
     if (function_exists('llms_enroll_student')) {               // LifterLMS: catalog page if set up, else the course archive
         $page = function_exists('llms_get_page_url') ? (string) llms_get_page_url('courses') : '';
         return $page ? $page : (string) get_post_type_archive_link('course');
@@ -357,7 +363,7 @@ function vfe_starter_course_hero($content) {
 /** Hides small clutter (likes, byline, comment link, FREE badges) and enlarges titles on the demo's own pages and course list. Nothing else is touched. */
 function vfe_starter_front_css() {
     $mine    = is_singular() && get_post_meta(get_queried_object_id(), VFE_STARTER_FLAG, true);
-    $archive = is_post_type_archive(array('course', 'courses'));
+    $archive = is_post_type_archive(array('course', 'courses', 'lp_course')) || (function_exists('learn_press_is_courses') && learn_press_is_courses());
     if (!$mine && !$archive) return;
     $css = <<<'CSS'
 .llms-favorite-wrapper,.entry-meta,.ast-single-post-order .entry-meta{display:none!important}
@@ -456,6 +462,57 @@ function vfe_starter_build_sensei($lessons) {
                 $provider->enrol_learner($user->ID, $course_id);
             }
         }
+    }
+}
+
+/** LearnPress: its course type is "lp_course" and it has its own section model. */
+function vfe_starter_has_learnpress() {
+    return defined('LP_COURSE_CPT') && class_exists('LearnPress\Models\CoursePostModel');
+}
+
+/**
+ * LearnPress: course -> one section -> lessons. The section and its lessons go through LearnPress's own
+ * models, which keep their own tables. Every lesson is a free preview so visitors can open the page and
+ * see the lock; the video plugin decides who gets the player.
+ */
+function vfe_starter_build_learnpress($lessons) {
+    $author = vfe_starter_instructor();
+    // The course goes through LearnPress's own service: it only reads duration and level correctly when
+    // they are given at creation. Duration 0 means "Lifetime", so students never lose access.
+    $course = \LearnPress\Services\CourseService::instance()->create_info_main(array(
+        'post_author'    => $author,
+        'post_type'      => 'lp_course',
+        'post_status'    => 'publish',
+        'post_title'     => 'Video Basics: free and Pro lessons',
+        'post_content'   => vfe_starter_course_description(),
+        'comment_status' => 'closed',
+        'ping_status'    => 'closed',
+        'meta_input'     => array('_lp_duration' => '0 minute', '_lp_level' => 'all', VFE_STARTER_FLAG => 1),
+    ));
+    $course_id = $course->get_id();
+    if (!$course_id) return;
+    vfe_starter_course_image($course_id);
+
+    $section = $course->add_section(array('section_name' => 'Lessons'));
+
+    $items = array();
+    foreach ($lessons as $lesson) {
+        $lesson_id = vfe_starter_post(array(
+            'post_author'  => $author,
+            'post_type'    => 'lp_lesson',
+            'post_title'   => $lesson['title'],
+            'post_excerpt' => $lesson['blurb'],
+            'post_content' => vfe_starter_access_pill($lesson['access'])
+                . '<!-- wp:paragraph --><p>' . esc_html($lesson['blurb']) . "</p><!-- /wp:paragraph -->\n"
+                . "<!-- wp:shortcode -->\n" . $lesson['content'] . "\n<!-- /wp:shortcode -->\n"
+                . "<!-- wp:paragraph --><p class=\"vfe-note\">The sample video is a public demo clip. In your own course, upload your video in VideoFlowEngine, set who can watch it, and paste its shortcode here.</p><!-- /wp:paragraph -->",
+        ));
+        update_post_meta($lesson_id, '_lp_preview', 'yes');   // free preview: visitors can open the page
+        update_post_meta($lesson_id, '_lp_duration', '2 minute');
+        $items[] = array('id' => $lesson_id, 'type' => 'lp_lesson');
+    }
+    if ($section) {
+        $section->add_items(array('items' => $items));
     }
 }
 
