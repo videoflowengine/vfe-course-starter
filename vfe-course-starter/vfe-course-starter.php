@@ -357,7 +357,7 @@ function vfe_starter_front_css() {
 .llms-favorite-wrapper,.entry-meta,.ast-single-post-order .entry-meta{display:none!important}
 .entry-title{font-size:2rem;line-height:1.2;color:#0F172A}
 .vfe-hero{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 22px}
-.vfe-pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;padding:5px 12px;border-radius:999px;margin:0 0 12px}
+.vfe-pill{display:block;width:fit-content;clear:both;font-size:12px;font-weight:700;letter-spacing:.02em;padding:5px 12px;border-radius:999px;margin:0 auto 12px 0!important}
 .vfe-pill-free{background:#DCFCE7;color:#166534}.vfe-pill-members{background:#DBEAFE;color:#1E40AF}.vfe-pill-pro{background:#F3E8FF;color:#6B21A8}
 .vfe-note{color:#64748B;font-size:15px;margin-top:14px}
 .single-course .llms-meta-info{display:flex;flex-wrap:wrap;align-items:center;gap:10px 32px;margin:0 0 26px;padding:18px 22px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px}
