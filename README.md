@@ -64,3 +64,6 @@ It controls who your site shows a video to. It is **not** DRM or piracy protecti
 
 ## Removing it
 Deactivate and **delete** the starter plugin. It removes its demo content and test students. Do this before launching a real site.
+
+## Need help?
+Stuck setting up your course website, or want a hand adding your own videos? [Contact us](https://videoflowengine.com/contact) and tell us which learning system you use and where you got stuck. You can also open an [issue](https://github.com/videoflowengine/vfe-course-starter/issues) on this repository.

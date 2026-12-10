@@ -70,6 +70,6 @@ VideoFlowEngine controls who your site shows a video to. It is **not** DRM or pi
 ## More help
 
 - [Getting started on the website](https://videoflowengine.com/docs/getting-started)
-- [Support](https://videoflowengine.com/support)
+- [Support](https://videoflowengine.com/support), or [contact us](https://videoflowengine.com/contact) if you need help setting up your course website
 - [The plugin on WordPress.org](https://wordpress.org/plugins/videoflowengine-hls-streaming/)
 - Back to the [starter README](README.md)
